@@ -1,8 +1,21 @@
-﻿__pycache__/
+# Python
+__pycache__/
 *.py[cod]
-*.log
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Odoo & Secrets
 odoo.conf
-data/
+*.log
+*.pid
+filestore/
+sessions/
+
+# IDE & OS
 .vscode/
 .idea/
-*.bak
+.DS_Store
+Thumbs.db
+product_images/
