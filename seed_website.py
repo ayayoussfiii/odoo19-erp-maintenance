@@ -1,151 +1,692 @@
 # -*- coding: utf-8 -*-
-website = env['website'].search([], limit=1)
-if website:
-    website.write({'name': 'Aya Services'})
 
-page = env['website.page'].search([('url', '=', '/'), ('website_id', '=', website.id if website else False)], limit=1)
-if not page:
-    page = env['website.page'].search([('url', '=', '/')], limit=1)
-
-view = page.view_id if page and page.view_id else env.ref('website.homepage', raise_if_not_found=False)
-if not view:
-    raise ValueError("Vue website.homepage introuvable.")
-
-if website and not view.website_id:
-    spec = env['ir.ui.view'].search([('key', '=', view.key), ('website_id', '=', website.id)], limit=1)
-    if spec:
-        view = spec
-
-view_key = view.key or 'website.homepage'
-
-part_css = """
-<style>
-.aya-home{font-family:'Inter',system-ui,sans-serif;color:#0f172a}
-.aya-hero{background:radial-gradient(circle at 15% 20%,rgba(14,165,233,.32),transparent 45%),radial-gradient(circle at 85% 30%,rgba(99,102,241,.32),transparent 45%),linear-gradient(135deg,#090d1a 0%,#0f172a 55%,#1e1b4b 100%);color:#f8fafc;padding:96px 0 84px}
-.aya-pill{display:inline-block;padding:6px 16px;border-radius:999px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.38);color:#7dd3fc;font-size:.82rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
-.aya-grad{background:linear-gradient(90deg,#38bdf8,#818cf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.aya-btn1{background:linear-gradient(90deg,#0284c7,#4f46e5);border:none;color:#fff!important;padding:14px 28px;border-radius:12px;font-weight:600;box-shadow:0 12px 28px rgba(79,70,229,.35);transition:transform .2s}
-.aya-btn1:hover{transform:translateY(-2px)}
-.aya-btn2{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.24);color:#f8fafc!important;padding:14px 26px;border-radius:12px;font-weight:600}
-.aya-btn2:hover{background:rgba(255,255,255,.16)}
-.aya-glass{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);border-radius:20px;padding:28px}
-.aya-kpi{background:rgba(15,23,42,.68);border:1px solid rgba(148,163,184,.2);border-radius:14px;padding:16px}
-.aya-card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:30px 24px;height:100%;transition:transform .25s,box-shadow .25s,border-color .25s}
-.aya-card:hover{transform:translateY(-6px);box-shadow:0 20px 40px rgba(15,23,42,.09);border-color:#38bdf8}
-.aya-ico{width:52px;height:52px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:1.35rem;margin-bottom:16px}
-.aya-cta{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 60%,#0369a1 100%);border-radius:24px;color:#fff;padding:54px 36px}
-</style>
-"""
-
-part_hero = """
-<section class="aya-hero">
-  <div class="container">
-    <div class="row align-items-center g-5">
-      <div class="col-lg-7">
-        <span class="aya-pill mb-3">Tamesna &amp; Rabat • Maroc</span>
-        <h1 class="display-4 fw-bold mt-2 mb-4" style="line-height:1.12">
-          Maintenance Technique &amp; <span class="aya-grad">Pilotage ERP</span> Nouvelle Génération
-        </h1>
-        <p class="lead mb-4" style="color:#cbd5e1;max-width:580px">
-          Aya Services accompagne les cliniques, plateformes logistiques et résidences professionnelles au Maroc : installation CVC, maintenance préventive 24/7 et suivi temps réel de vos équipements.
-        </p>
-        <div class="d-flex flex-wrap gap-3 mt-4">
-          <a href="/contactus" class="btn aya-btn1">Demander un devis gratuit</a>
-          <a href="#aya-services" class="btn aya-btn2">Découvrir nos services</a>
-        </div>
-      </div>
-      <div class="col-lg-5">
-        <div class="aya-glass shadow-lg">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <span class="fw-semibold text-white">Centre de Supervision Aya</span>
-            <span class="badge rounded-pill" style="background:#10b981">En ligne 24/7</span>
-          </div>
-          <div class="row g-3">
-            <div class="col-6"><div class="aya-kpi"><div class="h3 fw-bold mb-0" style="color:#38bdf8">99.8%</div><small style="color:#94a3b8">Disponibilité parc</small></div></div>
-            <div class="col-6"><div class="aya-kpi"><div class="h3 fw-bold mb-0" style="color:#34d399">&lt; 2h</div><small style="color:#94a3b8">Délai d'intervention</small></div></div>
-            <div class="col-6"><div class="aya-kpi"><div class="h3 fw-bold mb-0" style="color:#a78bfa">100%</div><small style="color:#94a3b8">Traçabilité Odoo ERP</small></div></div>
-            <div class="col-6"><div class="aya-kpi"><div class="h3 fw-bold mb-0" style="color:#fbbf24">MAD</div><small style="color:#94a3b8">Contrats transparents</small></div></div>
-          </div>
-          <hr style="border-color:rgba(255,255,255,.12);margin:20px 0"/>
-          <div class="small" style="color:#cbd5e1"><i class="fa fa-check-circle me-2" style="color:#34d399"/>Alertes stock &amp; interventions en temps réel</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-"""
-
-part_body = """
-<section id="aya-services" class="py-5" style="background:#f8fafc">
-  <div class="container py-4">
-    <div class="text-center mb-5">
-      <span class="badge rounded-pill px-3 py-2 mb-2" style="background:#e0f2fe;color:#0369a1">NOS EXPERTISES</span>
-      <h2 class="fw-bold display-6">Des solutions clés en main pour vos infrastructures</h2>
-      <p class="text-muted mx-auto" style="max-width:620px">De l'installation initiale à la maintenance préventive, chaque intervention est suivie et documentée dans notre ERP Odoo 19.</p>
-    </div>
-    <div class="row g-4">
-      <div class="col-md-4"><div class="aya-card">
-        <div class="aya-ico" style="background:#e0f2fe;color:#0284c7"><i class="fa fa-shield"/></div>
-        <h4 class="fw-bold mb-2">Maintenance Préventive</h4>
-        <p class="text-muted mb-3">Contrats Standard et Premium 24/7 avec visites planifiées pour éliminer les arrêts imprévus de vos systèmes CVC et électriques.</p>
-        <span class="fw-semibold" style="color:#0284c7">Contrats dès 3 000 MAD / an</span>
-      </div></div>
-      <div class="col-md-4"><div class="aya-card">
-        <div class="aya-ico" style="background:#ede9fe;color:#6d28d9"><i class="fa fa-wrench"/></div>
-        <h4 class="fw-bold mb-2">Dépannage &amp; Interventions</h4>
-        <p class="text-muted mb-3">Techniciens certifiés, gestion des priorités urgentes, suivi des échéances et rapport technique complet à chaque clôture.</p>
-        <span class="fw-semibold" style="color:#6d28d9">Suivi ticket en temps réel</span>
-      </div></div>
-      <div class="col-md-4"><div class="aya-card">
-        <div class="aya-ico" style="background:#d1fae5;color:#059669"><i class="fa fa-cubes"/></div>
-        <h4 class="fw-bold mb-2">Équipements &amp; Pièces</h4>
-        <p class="text-muted mb-3">Fourniture de climatiseurs industriels, onduleurs Rack et kits de maintenance certifiés avec gestion intelligente des stocks.</p>
-        <span class="fw-semibold" style="color:#059669">Stock surveillé &amp; réactif</span>
-      </div></div>
-    </div>
-  </div>
-</section>
-
-<section class="py-5 bg-white">
-  <div class="container py-3">
-    <div class="text-center mb-4">
-      <h3 class="fw-bold">Ils font confiance à Aya Services</h3>
-      <p class="text-muted">Secteur médical, logistique IT et gestion immobilière dans la région Rabat-Salé-Kénitra</p>
-    </div>
-    <div class="row g-3 text-center">
-      <div class="col-md-4"><div class="p-4 rounded-4 border" style="background:#f8fafc"><div class="fw-bold fs-5">Clinique Al Amal Rabat</div><small class="text-muted">Contrat Premium 24/7 • CVC Bloc Opératoire</small></div></div>
-      <div class="col-md-4"><div class="p-4 rounded-4 border" style="background:#f8fafc"><div class="fw-bold fs-5">Rabat Tech Logistics</div><small class="text-muted">Contrat Standard • Serveurs &amp; Onduleurs</small></div></div>
-      <div class="col-md-4"><div class="p-4 rounded-4 border" style="background:#f8fafc"><div class="fw-bold fs-5">Résidence Les Jardins Tamesna</div><small class="text-muted">Audit Technique &amp; Équipements Collectifs</small></div></div>
-    </div>
-  </div>
-</section>
-
-<section class="py-5" style="background:#f8fafc">
-  <div class="container pb-4">
-    <div class="aya-cta text-center shadow-lg">
-      <h2 class="fw-bold display-6 mb-3">Besoin d'un contrat de maintenance ou d'une intervention ?</h2>
-      <p class="mb-4 mx-auto" style="color:#dbeafe;max-width:600px">Contactez l'équipe Aya Services à Tamesna / Rabat. Réponse rapide et diagnostic personnalisé pour votre parc technique.</p>
-      <a href="/contactus" class="btn btn-light btn-lg fw-bold px-4 py-3 rounded-3" style="color:#0f172a">Contactez Aya Services</a>
-    </div>
-  </div>
-</section>
-"""
-
-html_arch = f"""<t name="Accueil" t-name="{view_key}">
+HTML_ARCH = r"""<t name="Home" t-name="website.homepage">
   <t t-call="website.layout">
-    <div id="wrap" class="oe_structure aya-home">
-      {part_css}
-      {part_hero}
-      {part_body}
+    <t t-set="pageName" t-value="'homepage'"/>
+    <div id="wrap" class="oe_structure oe_empty">
+      <style>
+        .aya-page {
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          color: #0f172a;
+          background-color: #f8fafc;
+          overflow-x: hidden;
+        }
+        .aya-container {
+          max-width: 1180px;
+          margin: 0 auto;
+          padding: 0 24px;
+        }
+        .aya-hero {
+          position: relative;
+          background: radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.22), transparent 42%),
+                      radial-gradient(circle at 15% 80%, rgba(37, 99, 235, 0.28), transparent 45%),
+                      linear-gradient(135deg, #090f1e 0%, #0f1f44 55%, #172d66 100%);
+          color: #ffffff;
+          padding: 88px 0 124px;
+        }
+        .aya-hero-grid {
+          display: grid;
+          grid-template-columns: 1.2fr 0.85fr;
+          gap: 48px;
+          align-items: center;
+        }
+        .aya-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          color: #e0f2fe;
+          padding: 8px 16px;
+          border-radius: 999px;
+          font-size: 13px;
+          font-weight: 600;
+          letter-spacing: 0.02em;
+          margin-bottom: 24px;
+        }
+        .aya-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: #10b981;
+          box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+        }
+        .aya-hero h1 {
+          font-size: 48px;
+          line-height: 1.12;
+          font-weight: 800;
+          letter-spacing: -0.03em;
+          margin: 0 0 20px;
+          color: #ffffff;
+        }
+        .aya-gradient-text {
+          background: linear-gradient(90deg, #38bdf8, #818cf8);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+        .aya-hero-sub {
+          font-size: 18px;
+          line-height: 1.65;
+          color: #cbd5e1;
+          margin: 0 0 34px;
+          max-width: 580px;
+        }
+        .aya-actions {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 14px;
+          margin-bottom: 34px;
+        }
+        .aya-btn-primary {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+          color: #ffffff !important;
+          text-decoration: none !important;
+          font-weight: 700;
+          font-size: 15px;
+          padding: 15px 28px;
+          border-radius: 12px;
+          box-shadow: 0 12px 28px rgba(37, 99, 235, 0.38);
+          transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .aya-btn-primary:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 16px 34px rgba(14, 165, 233, 0.45);
+        }
+        .aya-btn-secondary {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.22);
+          color: #ffffff !important;
+          text-decoration: none !important;
+          font-weight: 600;
+          font-size: 15px;
+          padding: 15px 26px;
+          border-radius: 12px;
+          transition: background 0.2s ease;
+        }
+        .aya-btn-secondary:hover {
+          background: rgba(255, 255, 255, 0.16);
+        }
+        .aya-trust-row {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 22px;
+          font-size: 13px;
+          color: #94a3b8;
+        }
+        .aya-trust-item {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+        }
+        .aya-glass-card {
+          background: rgba(255, 255, 255, 0.07);
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          border-radius: 24px;
+          padding: 28px;
+          backdrop-filter: blur(14px);
+          box-shadow: 0 24px 60px rgba(2, 6, 23, 0.45);
+        }
+        .aya-glass-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding-bottom: 18px;
+          margin-bottom: 20px;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .aya-glass-title {
+          font-size: 14px;
+          font-weight: 700;
+          color: #f8fafc;
+        }
+        .aya-live-pill {
+          font-size: 11px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          color: #34d399;
+          background: rgba(16, 185, 129, 0.15);
+          padding: 4px 10px;
+          border-radius: 999px;
+        }
+        .aya-kpi-row {
+          margin-bottom: 18px;
+        }
+        .aya-kpi-label {
+          display: flex;
+          justify-content: space-between;
+          font-size: 13px;
+          color: #cbd5e1;
+          margin-bottom: 8px;
+        }
+        .aya-kpi-val {
+          font-weight: 700;
+          color: #ffffff;
+        }
+        .aya-bar-bg {
+          height: 8px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.12);
+          overflow: hidden;
+        }
+        .aya-bar-fill {
+          height: 100%;
+          border-radius: 999px;
+          background: linear-gradient(90deg, #38bdf8, #3b82f6);
+        }
+        .aya-bar-green {
+          background: linear-gradient(90deg, #10b981, #34d399);
+        }
+        .aya-mini-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+          margin-top: 22px;
+        }
+        .aya-mini-box {
+          background: rgba(15, 23, 42, 0.55);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 14px;
+          padding: 14px;
+        }
+        .aya-mini-num {
+          font-size: 22px;
+          font-weight: 800;
+          color: #ffffff;
+        }
+        .aya-mini-txt {
+          font-size: 12px;
+          color: #94a3b8;
+          margin-top: 2px;
+        }
+        .aya-stats-wrap {
+          margin-top: -54px;
+          position: relative;
+          z-index: 5;
+        }
+        .aya-stats-bar {
+          background: #ffffff;
+          border-radius: 20px;
+          box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+          border: 1px solid #e2e8f0;
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          padding: 28px 16px;
+          text-align: center;
+        }
+        .aya-stat-item {
+          padding: 6px 14px;
+          border-right: 1px solid #e2e8f0;
+        }
+        .aya-stat-item:last-child {
+          border-right: none;
+        }
+        .aya-stat-num {
+          font-size: 32px;
+          font-weight: 800;
+          color: #1d4ed8;
+          letter-spacing: -0.02em;
+        }
+        .aya-stat-desc {
+          font-size: 13px;
+          font-weight: 600;
+          color: #64748b;
+          margin-top: 4px;
+        }
+        .aya-section {
+          padding: 84px 0;
+        }
+        .aya-section-white {
+          background: #ffffff;
+        }
+        .aya-sec-head {
+          text-align: center;
+          max-width: 680px;
+          margin: 0 auto 54px;
+        }
+        .aya-eyebrow {
+          display: inline-block;
+          font-size: 12px;
+          font-weight: 800;
+          text-transform: uppercase;
+          letter-spacing: 0.12em;
+          color: #2563eb;
+          background: #eff6ff;
+          padding: 6px 14px;
+          border-radius: 999px;
+          margin-bottom: 14px;
+        }
+        .aya-sec-head h2 {
+          font-size: 36px;
+          font-weight: 800;
+          letter-spacing: -0.025em;
+          color: #0f172a;
+          margin: 0 0 14px;
+        }
+        .aya-sec-head p {
+          font-size: 16px;
+          color: #64748b;
+          line-height: 1.6;
+          margin: 0;
+        }
+        .aya-cards-3 {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 28px;
+        }
+        .aya-card {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 22px;
+          padding: 34px 28px;
+          box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+          transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+          display: flex;
+          flex-direction: column;
+        }
+        .aya-card:hover {
+          transform: translateY(-6px);
+          box-shadow: 0 22px 44px rgba(15, 23, 42, 0.09);
+          border-color: #93c5fd;
+        }
+        .aya-icon-box {
+          width: 56px;
+          height: 56px;
+          border-radius: 16px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 22px;
+        }
+        .aya-icon-blue { background: #eff6ff; color: #2563eb; }
+        .aya-icon-cyan { background: #ecfeff; color: #0891b2; }
+        .aya-icon-indigo { background: #eef2ff; color: #4f46e5; }
+        .aya-card h3 {
+          font-size: 21px;
+          font-weight: 700;
+          color: #0f172a;
+          margin: 0 0 12px;
+        }
+        .aya-card p {
+          font-size: 15px;
+          line-height: 1.6;
+          color: #475569;
+          margin: 0 0 20px;
+        }
+        .aya-check-list {
+          list-style: none;
+          padding: 0;
+          margin: 0 0 26px;
+          flex-grow: 1;
+        }
+        .aya-check-list li {
+          font-size: 14px;
+          color: #334155;
+          padding: 6px 0;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+        .aya-check-mark {
+          color: #10b981;
+          font-weight: 800;
+        }
+        .aya-card-link {
+          font-size: 14px;
+          font-weight: 700;
+          color: #2563eb !important;
+          text-decoration: none !important;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+        }
+        .aya-card-link:hover {
+          color: #1d4ed8 !important;
+        }
+        .aya-steps-4 {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 22px;
+        }
+        .aya-step-box {
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          border-radius: 18px;
+          padding: 26px 22px;
+        }
+        .aya-step-num {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 36px;
+          height: 36px;
+          border-radius: 10px;
+          background: #0f172a;
+          color: #ffffff;
+          font-weight: 800;
+          font-size: 14px;
+          margin-bottom: 16px;
+        }
+        .aya-step-box h4 {
+          font-size: 17px;
+          font-weight: 700;
+          color: #0f172a;
+          margin: 0 0 8px;
+        }
+        .aya-step-box p {
+          font-size: 14px;
+          line-height: 1.55;
+          color: #64748b;
+          margin: 0;
+        }
+        .aya-testi-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 28px;
+        }
+        .aya-testi-card {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 20px;
+          padding: 30px;
+          box-shadow: 0 10px 26px rgba(15, 23, 42, 0.04);
+        }
+        .aya-stars {
+          color: #f59e0b;
+          font-size: 16px;
+          letter-spacing: 2px;
+          margin-bottom: 14px;
+        }
+        .aya-quote {
+          font-size: 15px;
+          line-height: 1.65;
+          color: #334155;
+          margin: 0 0 20px;
+        }
+        .aya-author {
+          font-size: 14px;
+          font-weight: 700;
+          color: #0f172a;
+        }
+        .aya-role {
+          font-size: 13px;
+          color: #64748b;
+        }
+        .aya-cta-banner {
+          background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+          border-radius: 28px;
+          padding: 58px 48px;
+          color: #ffffff;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 32px;
+          box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+        }
+        .aya-cta-banner h2 {
+          font-size: 32px;
+          font-weight: 800;
+          margin: 0 0 12px;
+          color: #ffffff;
+        }
+        .aya-cta-banner p {
+          font-size: 16px;
+          color: #cbd5e1;
+          margin: 0;
+          max-width: 580px;
+        }
+        @media (max-width: 960px) {
+          .aya-hero-grid, .aya-cards-3, .aya-steps-4, .aya-testi-grid {
+            grid-template-columns: 1fr;
+          }
+          .aya-stats-bar {
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+          }
+          .aya-stat-item {
+            border-right: none;
+          }
+          .aya-cta-banner {
+            flex-direction: column;
+            text-align: center;
+            padding: 40px 26px;
+          }
+          .aya-hero h1 {
+            font-size: 34px;
+          }
+        }
+      </style>
+
+      <div class="aya-page">
+        <section class="aya-hero">
+          <div class="aya-container">
+            <div class="aya-hero-grid">
+              <div>
+                <div class="aya-badge">
+                  <span class="aya-dot"/>
+                  <span>Facility Management &amp; Maintenance · Tamesna &amp; Rabat</span>
+                </div>
+                <h1>Pilotez vos locaux avec une <span class="aya-gradient-text">exigence industrielle</span></h1>
+                <p class="aya-hero-sub">
+                  Aya Services accompagne les entreprises, hôtels, cliniques et bureaux au Maroc avec des contrats sur mesure en nettoyage professionnel, maintenance CVC &amp; technique, et aménagement clé en main.
+                </p>
+                <div class="aya-actions">
+                  <a href="/contactus" class="aya-btn-primary">Demander un devis gratuit &#8594;</a>
+                  <a href="#services" class="aya-btn-secondary">Découvrir nos pôles</a>
+                </div>
+                <div class="aya-trust-row">
+                  <span class="aya-trust-item">&#10003; Réponse commerciale sous 24h</span>
+                  <span class="aya-trust-item">&#10003; Astreinte urgente 24h/24</span>
+                  <span class="aya-trust-item">&#10003; Suivi digitalisé via ERP Odoo</span>
+                </div>
+              </div>
+
+              <div class="aya-glass-card">
+                <div class="aya-glass-header">
+                  <span class="aya-glass-title">Pilotage Opérationnel ERP</span>
+                  <span class="aya-live-pill">SLA Actif</span>
+                </div>
+                <div class="aya-kpi-row">
+                  <div class="aya-kpi-label">
+                    <span>Respect des délais SLA</span>
+                    <span class="aya-kpi-val">98,7%</span>
+                  </div>
+                  <div class="aya-bar-bg">
+                    <div class="aya-bar-fill aya-bar-green" style="width: 98%;"/>
+                  </div>
+                </div>
+                <div class="aya-kpi-row">
+                  <div class="aya-kpi-label">
+                    <span>Maintenance préventive planifiée</span>
+                    <span class="aya-kpi-val">94,2%</span>
+                  </div>
+                  <div class="aya-bar-bg">
+                    <div class="aya-bar-fill" style="width: 94%;"/>
+                  </div>
+                </div>
+                <div class="aya-mini-grid">
+                  <div class="aya-mini-box">
+                    <div class="aya-mini-num">1h 45</div>
+                    <div class="aya-mini-txt">Délai moyen urgence</div>
+                  </div>
+                  <div class="aya-mini-box">
+                    <div class="aya-mini-num">100%</div>
+                    <div class="aya-mini-txt">Traçabilité CRM &amp; Stock</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="aya-container aya-stats-wrap">
+          <div class="aya-stats-bar">
+            <div class="aya-stat-item">
+              <div class="aya-stat-num">120+</div>
+              <div class="aya-stat-desc">Sites &amp; entreprises gérés</div>
+            </div>
+            <div class="aya-stat-item">
+              <div class="aya-stat-num">24/7</div>
+              <div class="aya-stat-desc">Astreinte technique continue</div>
+            </div>
+            <div class="aya-stat-item">
+              <div class="aya-stat-num">98,7%</div>
+              <div class="aya-stat-desc">Taux de satisfaction client</div>
+            </div>
+            <div class="aya-stat-item">
+              <div class="aya-stat-num">ISO</div>
+              <div class="aya-stat-desc">Standards qualité &amp; HSE</div>
+            </div>
+          </div>
+        </div>
+
+        <section id="services" class="aya-section">
+          <div class="aya-container">
+            <div class="aya-sec-head">
+              <span class="aya-eyebrow">Nos Expertises</span>
+              <h2>Trois pôles complémentaires, un seul interlocuteur</h2>
+              <p>Des équipes qualifiées et un suivi rigoureux des contrats, des pièces de rechange et des interventions terrain.</p>
+            </div>
+
+            <div class="aya-cards-3">
+              <div class="aya-card">
+                <div class="aya-icon-box aya-icon-blue">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2l2.4 7.4L22 12l-7.6 2.6L12 22l-2.4-7.4L2 12l7.6-2.6z"/>
+                  </svg>
+                </div>
+                <h3>Nettoyage Professionnel</h3>
+                <p>Entretien quotidien et remise en état de vos espaces tertiaires, médicaux et hôteliers selon des protocoles certifiés.</p>
+                <ul class="aya-check-list">
+                  <li><span class="aya-check-mark">&#10003;</span> Bureaux, sièges sociaux &amp; copropriétés</li>
+                  <li><span class="aya-check-mark">&#10003;</span> Bio-nettoyage &amp; désinfection certifiée</li>
+                  <li><span class="aya-check-mark">&#10003;</span> Produits écolabellisés &amp; contrôle qualité</li>
+                </ul>
+                <a href="/contactus" class="aya-card-link">Demander un devis &#8594;</a>
+              </div>
+
+              <div class="aya-card">
+                <div class="aya-icon-box aya-icon-cyan">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                  </svg>
+                </div>
+                <h3>Maintenance Technique</h3>
+                <p>Maintenance préventive et dépannage rapide de vos équipements techniques pour garantir la continuité d'activité.</p>
+                <ul class="aya-check-list">
+                  <li><span class="aya-check-mark">&#10003;</span> Climatisation, ventilation &amp; chauffage (CVC)</li>
+                  <li><span class="aya-check-mark">&#10003;</span> Électricité industrielle, plomberie &amp; groupes</li>
+                  <li><span class="aya-check-mark">&#10003;</span> Gestion de stock pièces &amp; contrats SLA</li>
+                </ul>
+                <a href="/contactus" class="aya-card-link">Planifier un audit &#8594;</a>
+              </div>
+
+              <div class="aya-card">
+                <div class="aya-icon-box aya-icon-indigo">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <path d="M3 9h18"/>
+                    <path d="M9 21V9"/>
+                  </svg>
+                </div>
+                <h3>Aménagement &amp; Projets</h3>
+                <p>Transformation, rénovation et optimisation de vos espaces de travail avec pilotage budgétaire et délais maîtrisés.</p>
+                <ul class="aya-check-list">
+                  <li><span class="aya-check-mark">&#10003;</span> Cloisonnement, faux-plafonds &amp; éclairage LED</li>
+                  <li><span class="aya-check-mark">&#10003;</span> Peinture technique, revêtements &amp; menuiserie</li>
+                  <li><span class="aya-check-mark">&#10003;</span> Coordination chantier clé en main</li>
+                </ul>
+                <a href="/contactus" class="aya-card-link">Parler de votre projet &#8594;</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="aya-section aya-section-white">
+          <div class="aya-container">
+            <div class="aya-sec-head">
+              <span class="aya-eyebrow">Workflow Digitalisé</span>
+              <h2>De votre demande en ligne au suivi d'intervention</h2>
+              <p>Notre portail web est directement connecté à notre ERP Odoo 19 pour une réactivité commerciale et technique sans friction.</p>
+            </div>
+            <div class="aya-steps-4">
+              <div class="aya-step-box">
+                <div class="aya-step-num">01</div>
+                <h4>Demande en ligne</h4>
+                <p>Vous détaillez votre besoin via notre formulaire sécurisé en moins de 2 minutes.</p>
+              </div>
+              <div class="aya-step-box">
+                <div class="aya-step-num">02</div>
+                <h4>Qualification CRM</h4>
+                <p>Votre dossier est créé instantanément dans notre pipeline et pris en charge sous 24h.</p>
+              </div>
+              <div class="aya-step-box">
+                <div class="aya-step-num">03</div>
+                <h4>Devis &amp; Contrat SLA</h4>
+                <p>Chiffrage transparent, planning préventif et engagement contractuel de délais.</p>
+              </div>
+              <div class="aya-step-box">
+                <div class="aya-step-num">04</div>
+                <h4>Suivi &amp; Reporting</h4>
+                <p>Interventions tracées, pièces gérées en stock et facturation mensuelle automatisée.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="aya-section">
+          <div class="aya-container">
+            <div class="aya-sec-head">
+              <span class="aya-eyebrow">Ils nous font confiance</span>
+              <h2>La satisfaction terrain au cœur de Rabat &amp; Tamesna</h2>
+            </div>
+            <div class="aya-testi-grid">
+              <div class="aya-testi-card">
+                <div class="aya-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                <p class="aya-quote">« Depuis que nous avons confié la maintenance CVC et le nettoyage de notre siège à Aya Services, nos délais d'intervention ont été divisés par deux avec un reporting mensuel irréprochable. »</p>
+                <div class="aya-author">Karim B.</div>
+                <div class="aya-role">Directeur des Moyens Généraux · Groupe Tertiaire Rabat</div>
+              </div>
+              <div class="aya-testi-card">
+                <div class="aya-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                <p class="aya-quote">« Équipe réactive 24/7, techniciens qualifiés et transparence totale sur les devis et les pièces remplacées. Un vrai partenaire fiable pour l'exploitation de notre établissement. »</p>
+                <div class="aya-author">Salma E.</div>
+                <div class="aya-role">Responsable Exploitation · Résidence Hôtelière Tamesna</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="aya-section" style="padding-top: 10px;">
+          <div class="aya-container">
+            <div class="aya-cta-banner">
+              <div>
+                <h2>Besoin d'un contrat de maintenance ou d'un devis rapide ?</h2>
+                <p>Nos équipes interviennent à Tamesna, Rabat, Témara et Skhirat. Recevez une proposition détaillée sous 24 heures ouvrées.</p>
+              </div>
+              <div>
+                <a href="/contactus" class="aya-btn-primary">Obtenir mon devis gratuit &#8594;</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   </t>
 </t>"""
 
-views = env['ir.ui.view'].search([('key', '=', view_key), ('type', '=', 'qweb')])
+views = env['ir.ui.view'].search([('key', '=', 'website.homepage')])
+if not views:
+    raise ValueError("Vue website.homepage introuvable.")
+
 for v in views:
-    v.write({'arch_db': html_arch})
-    for child in v.inherit_children_ids.filtered(lambda c: c.active and 'theme' in (c.key or '').lower()):
-        child.active = False
+    v.write({'arch_db': HTML_ARCH})
 
 env.cr.commit()
-print("=== SUCCES : Design WOW Aya Services injecte dans", len(views), "vue(s) ! ===")
+print("DESIGN_V2_OK - Vues mises a jour:", views.ids)
