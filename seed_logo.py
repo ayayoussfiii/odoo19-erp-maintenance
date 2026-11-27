@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import io
+import math
 import base64
 from PIL import Image, ImageDraw, ImageFont
 
@@ -8,71 +9,67 @@ LOGO_PATH = r"C:\odoo19_projet\assets\aya_services_logo.png"
 
 def load_font(size, bold=False):
     candidates = (
-        [r"C:\Windows\Fonts\segoeuib.ttf", r"C:\Windows\Fonts\arialbd.ttf"]
+        [r"C:\Windows\Fonts\segoeuib.ttf", r"C:\Windows\Fonts\arialbd.ttf", r"C:\Windows\Fonts\calibrib.ttf"]
         if bold else
-        [r"C:\Windows\Fonts\segoeui.ttf", r"C:\Windows\Fonts\arial.ttf"]
+        [r"C:\Windows\Fonts\segoeuil.ttf", r"C:\Windows\Fonts\segoeui.ttf", r"C:\Windows\Fonts\arial.ttf"]
     )
     for path in candidates:
         if os.path.exists(path):
             return ImageFont.truetype(path, size)
     return ImageFont.load_default()
 
-def build_logo_png():
-    # Logo horizontal haute resolution (fond transparent) pour navbar Odoo & documents
-    W, H = 680, 160
+def build_clean_logo():
+    # Logo horizontal fin et moderne sur fond transparent
+    W, H = 720, 140
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    # Embleme carre arrondi bleu marine -> bleu electrique
-    box_x0, box_y0, box_x1, box_y1 = 16, 16, 144, 144
-    draw.rounded_rectangle([box_x0, box_y0, box_x1, box_y1], radius=32, fill=(15, 31, 68, 255))
+    # Symbole minimaliste : double arc / point d'ancrage technique fin
+    cx, cy = 62, 70
+    r_outer = 34
+    draw.arc([cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer], start=35, end=315, fill=(15, 31, 68, 255), width=6)
+    draw.arc([cx - 22, cy - 22, cx + 22, cy + 22], start=140, end=350, fill=(29, 78, 216, 255), width=5)
+    # Point accent cyan
+    draw.ellipse([cx + 14, cy - 18, cx + 26, cy - 6], fill=(14, 165, 233, 255))
 
-    # Accent lumineux interne (chevron / engrenage / toit technique)
-    cx, cy = (box_x0 + box_x1) // 2, (box_y0 + box_y1) // 2
-    draw.polygon(
-        [(cx, cy - 34), (cx + 32, cy + 4), (cx + 16, cy + 4), (cx, cy - 14), (cx - 16, cy + 4), (cx - 32, cy + 4)],
-        fill=(56, 189, 248, 255),
-    )
-    draw.rounded_rectangle([cx - 26, cy + 12, cx + 26, cy + 28], radius=7, fill=(255, 255, 255, 255))
+    # Typographie sobre et aeree
+    f_main = load_font(42, bold=True)
+    f_light = load_font(42, bold=False)
+    f_tag = load_font(14, bold=False)
 
-    # Texte principal : AYA SERVICES
-    f_brand = load_font(44, bold=True)
-    f_sub = load_font(17, bold=True)
+    x_txt = 118
+    draw.text((x_txt, 34), "aya", font=f_main, fill=(15, 31, 68, 255))
+    w_aya = draw.textbbox((x_txt, 34), "aya", font=f_main)[2] - x_txt
+    draw.text((x_txt + w_aya + 8, 34), "services", font=f_light, fill=(51, 65, 85, 255))
 
-    draw.text((168, 28), "AYA", font=f_brand, fill=(15, 31, 68, 255))
-    aya_w = draw.textbbox((168, 28), "AYA", font=f_brand)[2] - 168
-    draw.text((168 + aya_w + 12, 28), "SERVICES", font=f_brand, fill=(29, 78, 216, 255))
-
-    # Sous-titre metier
-    draw.text((170, 92), "FACILITY MANAGEMENT & MAINTENANCE", font=f_sub, fill=(100, 116, 139, 255))
+    # Fine ligne et signature discrete
+    draw.line([(x_txt, 92), (x_txt + 235, 92)], fill=(203, 213, 225, 255), width=1)
+    draw.text((x_txt, 99), "FACILITY & MAINTENANCE", font=f_tag, fill=(100, 116, 139, 255))
 
     img.save(LOGO_PATH, format="PNG", optimize=True)
     buf = io.BytesIO()
     img.save(buf, format="PNG", optimize=True)
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
-logo_b64 = build_logo_png()
+logo_b64 = build_clean_logo()
 
-# 1. Mettre a jour le logo de la societe active
 company = env.company
 company.write({"logo": logo_b64})
 
-# 2. Mettre a jour le champ logo du site web si present
 website = env["website"].search([], limit=1)
 if website and "logo" in website._fields:
     website.write({"logo": logo_b64})
 
-# 3. Remplacer "Your Logo" dans les vues de header / navbar si present
 View = env["ir.ui.view"].with_context(active_test=False)
 updated_views = 0
-for v in View.search([("arch_db", "ilike", "Your Logo")]):
-    new_arch = v.arch_db.replace("Your Logo", "AYA SERVICES")
+for v in View.search([("arch_db", "ilike", "AYA SERVICES")]):
+    new_arch = v.arch_db.replace("AYA SERVICES", "aya services")
     if new_arch != v.arch_db:
         try:
             v.write({"arch_db": new_arch})
             updated_views += 1
-        except Exception as e:
-            print(f"[WARN] Vue #{v.id} ({v.key or v.name}) non modifiee: {e}")
+        except Exception:
+            pass
 
 env.cr.commit()
-print(f"LOGO_AYA_OK - Fichier: {LOGO_PATH} | Societe: {company.name} | Vues mises a jour: {updated_views}")
+print(f"LOGO_MINIMAL_OK - {LOGO_PATH} | Vues mises a jour: {updated_views}")
