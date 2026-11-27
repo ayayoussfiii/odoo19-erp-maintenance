@@ -1,0 +1,11 @@
+﻿[options]
+addons_path = C:\Program Files\Odoo 19.0.20261007\server\odoo\addons,C:\odoo19_projet\custom_addons
+data_dir = C:\odoo19_projet\data
+admin_passwd = CHANGE_ME
+db_host = 127.0.0.1
+db_port = 5432
+db_user = odoo
+db_password = CHANGE_ME
+http_port = 8070
+gevent_port = 8073
+with_demo = False
