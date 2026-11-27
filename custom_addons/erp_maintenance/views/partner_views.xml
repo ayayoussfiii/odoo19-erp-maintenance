@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_erp_maintenance" model="ir.ui.view">
+        <field name="name">res.partner.form.erp.maintenance</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_equipments" type="object" class="oe_stat_button" icon="fa-cogs" invisible="not is_maintenance_client and equipment_count == 0">
+                    <field name="equipment_count" widget="statinfo" string="Équipements"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="is_maintenance_client"/>
+                <field name="maintenance_contract_level" invisible="not is_maintenance_client"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_list_erp_maintenance" model="ir.ui.view">
+        <field name="name">res.partner.list.erp.maintenance</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="maintenance_contract_level" optional="show"/>
+                <field name="equipment_count" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_search_erp_maintenance" model="ir.ui.view">
+        <field name="name">res.partner.search.erp.maintenance</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter string="Clients Maintenance" name="filter_maintenance_clients" domain="[('is_maintenance_client', '=', True)]"/>
+                <filter string="Contrat Premium" name="filter_premium_contract" domain="[('maintenance_contract_level', '=', 'premium')]"/>
+                <group>
+                    <filter string="Contrat de maintenance" name="group_by_maintenance_contract" context="{'group_by': 'maintenance_contract_level'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

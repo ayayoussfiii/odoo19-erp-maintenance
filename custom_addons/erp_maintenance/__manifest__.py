@@ -1,33 +1,34 @@
 {
-    'name': "erp_maintenance",
-
-    'summary': "Short (1 phrase/line) summary of the module's purpose",
-
-    'description': """
-Long description of module's purpose
-    """,
-
-    'author': "My Company",
-    'website': "https://www.yourcompany.com",
-
-    # Categories can be used to filter modules in modules listing
-    # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
-    # for the full list
-    'category': 'Uncategorized',
-    'version': '0.1',
-
-    # any module necessary for this one to work correctly
-    'depends': ['base'],
-
-    # always loaded
+    'name': 'ERP Maintenance & Tableau de Bord',
+    'version': '19.0.1.0.0',
+    'category': 'Operations/Maintenance',
+    'summary': 'Gestion des équipements, interventions, extension Contacts et tableau de bord KPI',
+    'description': 'Module métier complet développé pour le projet ERP Odoo 19 Community.',
+    'author': 'ayayoussfiii',
+    'license': 'LGPL-3',
+    'depends': [
+        'base',
+        'contacts',
+        'sale_management',
+        'purchase',
+        'stock',
+        'crm',
+    ],
     'data': [
-        # 'security/ir.model.access.csv',
-        'views/views.xml',
-        'views/templates.xml',
+        'security/ir.model.access.csv',
+        'data/sequence_data.xml',
+        'views/equipment_views.xml',
+        'views/request_views.xml',
+        'views/partner_views.xml',
+        'views/menu_views.xml',
     ],
-    # only loaded in demonstration mode
-    'demo': [
-        'demo/demo.xml',
-    ],
+    'assets': {
+        'web.assets_backend': [
+            'erp_maintenance/static/src/dashboard/dashboard.css',
+            'erp_maintenance/static/src/dashboard/dashboard.js',
+            'erp_maintenance/static/src/dashboard/dashboard.xml',
+        ],
+    },
+    'application': True,
+    'installable': True,
 }
-

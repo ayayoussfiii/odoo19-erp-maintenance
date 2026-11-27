@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="erp_maintenance.Dashboard">
+        <div class="erp_dash_container">
+            <div class="erp_dash_header">
+                <div>
+                    <h2 class="mb-0">Tableau de bord décisionnel ERP</h2>
+                    <small class="text-muted">Indicateurs temps réel issus des données Odoo (montants HT)</small>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <select class="form-select form-select-sm" t-on-change="onPeriodChange" t-att-value="state.period">
+                        <option value="all">Toutes les périodes</option>
+                        <option value="month">Ce mois</option>
+                        <option value="quarter">90 derniers jours</option>
+                        <option value="year">Cette année</option>
+                    </select>
+                    <button class="btn btn-primary btn-sm" t-on-click="() => this.loadData()">
+                        <i class="fa fa-refresh me-1"/>Actualiser
+                    </button>
+                </div>
+            </div>
+
+            <div t-if="state.loading" class="text-center p-5">
+                <i class="fa fa-spinner fa-spin fa-2x"/> Chargement des indicateurs...
+            </div>
+
+            <t t-else="">
+                <div class="erp_kpi_grid">
+                    <div class="erp_kpi_card" style="border-left-color: #0d6efd;" t-on-click="() => this.openList('sale.order', 'Commandes confirmées', [['state', 'in', ['sale', 'done']]])">
+                        <div class="text-muted small">Chiffre d'affaires (HT)</div>
+                        <div class="erp_kpi_value text-primary"><t t-esc="state.data.sales_total"/> <t t-esc="state.data.currency"/></div>
+                        <div class="small text-muted">Commandes : <strong t-esc="state.data.orders_count"/> | Panier moyen : <t t-esc="state.data.avg_basket"/></div>
+                    </div>
+
+                    <div class="erp_kpi_card" style="border-left-color: #198754;" t-on-click="() => this.openList('purchase.order', 'Achats confirmés', [['state', 'in', ['purchase', 'done']]])">
+                        <div class="text-muted small">Total Achats (HT)</div>
+                        <div class="erp_kpi_value text-success"><t t-esc="state.data.purchases_total"/> <t t-esc="state.data.currency"/></div>
+                        <div class="small text-muted">Bons d'achat confirmés : <strong t-esc="state.data.purchases_count"/></div>
+                    </div>
+
+                    <div class="erp_kpi_card" style="border-left-color: #6f42c1;" t-on-click="() => this.openList('res.partner', 'Clients', [])">
+                        <div class="text-muted small">Clients actifs &amp; CRM</div>
+                        <div class="erp_kpi_value" style="color:#6f42c1;"><t t-esc="state.data.clients_count"/></div>
+                        <div class="small text-muted">Opportunités CRM ouvertes : <strong t-esc="state.data.open_opps"/></div>
+                    </div>
+
+                    <div class="erp_kpi_card" style="border-left-color: #fd7e14;" t-on-click="() => this.openList('erp.maintenance.request', 'Interventions ouvertes', [['state', 'in', ['draft', 'in_progress']]])">
+                        <div class="text-muted small">Interventions ouvertes</div>
+                        <div class="erp_kpi_value text-warning"><t t-esc="state.data.open_requests"/></div>
+                        <div class="small text-muted">Équipements : <strong t-esc="state.data.equipments_count"/> | Délai moy : <t t-esc="state.data.avg_delay"/> j</div>
+                    </div>
+                </div>
+
+                <div class="erp_grid_2">
+                    <div class="erp_panel">
+                        <h5 class="mb-3">Graphique 1 : Évolution mensuelle des ventes (HT)</h5>
+                        <div t-if="state.data.sales_by_month.length" class="erp_bars">
+                            <t t-foreach="state.data.sales_by_month" t-as="m" t-key="m.label">
+                                <div class="erp_bar_col">
+                                    <small class="fw-bold mb-1"><t t-esc="m.amount"/></small>
+                                    <div class="erp_bar_fill" t-attf-style="height: {{ m.pct }}%;"/>
+                                    <small class="text-muted mt-1"><t t-esc="m.label"/></small>
+                                </div>
+                            </t>
+                        </div>
+                        <div t-else="" class="text-muted small py-4">Aucune commande confirmée sur cette période.</div>
+                    </div>
+
+                    <div class="erp_panel">
+                        <h5 class="mb-3">Graphique 2 : Demandes de maintenance par état</h5>
+                        <t t-foreach="state.data.requests_by_state" t-as="st" t-key="st.code">
+                            <div class="erp_progress_row">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span><t t-esc="st.label"/></span>
+                                    <strong><t t-esc="st.count"/> (<t t-esc="st.pct"/>%)</strong>
+                                </div>
+                                <div class="erp_progress_track">
+                                    <div class="erp_progress_bar" t-attf-style="width: {{ st.pct }}%; background: {{ st.color }};"/>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+
+                <div class="erp_grid_2">
+                    <div class="erp_panel">
+                        <h5 class="mb-3">Classement : Meilleurs produits &amp; fournisseurs</h5>
+                        <h6 class="text-muted small text-uppercase">Top Produits / Services (par quantité)</h6>
+                        <ul class="list-group list-group-flush mb-3">
+                            <t t-foreach="state.data.top_products" t-as="p" t-key="p.name">
+                                <li class="list-group-item d-flex justify-content-between px-0 py-1">
+                                    <span t-esc="p.name"/>
+                                    <strong><t t-esc="p.qty"/> u. (<t t-esc="p.amount"/> <t t-esc="state.data.currency"/>)</strong>
+                                </li>
+                            </t>
+                            <li t-if="!state.data.top_products.length" class="list-group-item px-0 text-muted small">Aucune vente enregistrée.</li>
+                        </ul>
+
+                        <h6 class="text-muted small text-uppercase">Principaux Fournisseurs (montant HT)</h6>
+                        <ul class="list-group list-group-flush">
+                            <t t-foreach="state.data.top_suppliers" t-as="sup" t-key="sup.name">
+                                <li class="list-group-item d-flex justify-content-between px-0 py-1">
+                                    <span t-esc="sup.name"/>
+                                    <strong><t t-esc="sup.amount"/> <t t-esc="state.data.currency"/></strong>
+                                </li>
+                            </t>
+                            <li t-if="!state.data.top_suppliers.length" class="list-group-item px-0 text-muted small">Aucun achat confirmé.</li>
+                        </ul>
+                    </div>
+
+                    <div class="erp_panel">
+                        <h5 class="mb-3">Zone d'alertes opérationnelles</h5>
+                        <div class="alert alert-danger d-flex justify-content-between align-items-center py-2" style="cursor:pointer;" t-on-click="() => this.openList('erp.maintenance.request', 'Interventions en retard', [['state', 'in', ['draft', 'in_progress']]])">
+                            <span><i class="fa fa-exclamation-triangle me-2"/>Interventions en retard</span>
+                            <strong t-esc="state.data.overdue_requests"/>
+                        </div>
+                        <div class="alert alert-warning d-flex justify-content-between align-items-center py-2" style="cursor:pointer;" t-on-click="() => this.openList('stock.picking', 'Réceptions en attente', [['picking_type_code', '=', 'incoming'], ['state', 'in', ['assigned', 'confirmed', 'waiting']]])">
+                            <span><i class="fa fa-truck me-2"/>Réceptions fournisseurs en attente</span>
+                            <strong t-esc="state.data.pending_receptions"/>
+                        </div>
+                        <div class="alert alert-info d-flex justify-content-between align-items-center py-2" style="cursor:pointer;" t-on-click="() => this.openList('crm.lead', 'Opportunités à relancer', [['type', '=', 'opportunity']])">
+                            <span><i class="fa fa-bullseye me-2"/>Opportunités CRM à suivre</span>
+                            <strong t-esc="state.data.open_opps"/>
+                        </div>
+                        <div class="mt-3">
+                            <h6 class="text-muted small text-uppercase">Produits sous seuil de stock (&lt;= 5)</h6>
+                            <ul class="list-group list-group-flush">
+                                <t t-foreach="state.data.low_stock_list" t-as="ls" t-key="ls.id">
+                                    <li class="list-group-item d-flex justify-content-between px-0 py-1 text-danger">
+                                        <span t-esc="ls.name"/>
+                                        <strong>Stock : <t t-esc="ls.qty"/></strong>
+                                    </li>
+                                </t>
+                                <li t-if="!state.data.low_stock_list.length" class="list-group-item px-0 text-success small">Aucune alerte de rupture de stock.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="small text-muted">
+                    <strong>Définition des KPI :</strong> CA et Achats calculés en HT sur les commandes confirmées uniquement (devis exclus) ; délai moyen calculé sur les interventions clôturées ayant une date de demande et une date de clôture.
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>
